@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "workouts": [
+    {
+      "id": "wk_20261214_1810",
+      "date": "2026-12-14",
+      "startedAt": "2026-12-14T18:10:00-05:00",
+      "endedAt": "2026-12-14T19:02:00-05:00",
+      "exercises": [
+        {
+          "name": "incline bench press",
+          "sets": [{ "reps": 8 }, { "reps": 8 }, { "reps": 6 }]
+        },
+        {
+          "name": "pull-ups",
+          "sets": [{ "reps": 7 }, { "reps": 6 }, { "reps": 6 }]
+        },
+        {
+          "name": "barbell squats",
+          "sets": [{ "reps": 8 }, { "reps": 6 }, { "reps": 6 }]
+        },
+        {
+          "name": "standing cable crunches",
+          "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 10 }]
+        }
+      ]
+    },
+    {
+      "id": "wk_20261227_1745",
+      "date": "2026-12-27",
+      "startedAt": "2026-12-27T17:45:00-05:00",
+      "endedAt": "2026-12-27T18:41:00-05:00",
+      "exercises": [
+        {
+          "name": "flat bench press",
+          "sets": [
+            { "reps": 10, "at": "2026-12-27T17:52:18-05:00" },
+            { "reps": 8, "at": "2026-12-27T17:56:41-05:00" },
+            { "reps": 8, "at": "2026-12-27T18:01:09-05:00" }
+          ]
+        },
+        {
+          "name": "chest-supported T-bar rows",
+          "sets": [{ "reps": 12 }, { "reps": 10 }, { "reps": 10 }]
+        },
+        {
+          "name": "RDLs",
+          "sets": [{ "reps": 8 }, { "reps": 8 }, { "reps": 6 }]
+        },
+        {
+          "name": "standing cable crunches",
+          "sets": [{ "reps": 15 }, { "reps": 15 }, { "reps": 12 }]
+        },
+        {
+          "name": "seated calf raises",
+          "sets": [{ "reps": 15 }, { "reps": 12 }, { "reps": 10 }]
+        }
+      ]
+    },
+    {
+      "id": "wk_20261207_1805",
+      "date": "2026-12-07",
+      "startedAt": "2026-12-07T18:05:00-05:00",
+      "endedAt": "2026-12-07T18:58:00-05:00",
+      "exercises": [
+        {
+          "name": "incline bench press",
+          "sets": [{ "reps": 8 }, { "reps": 8 }, { "reps": 7 }, { "reps": 6 }]
+        },
+        {
+          "name": "flat bench press",
+          "sets": [{ "reps": 10 }, { "reps": 8 }, { "reps": 8 }]
+        },
+        {
+          "name": "standing cable crunches",
+          "sets": [{ "reps": 15 }, { "reps": 12 }, { "reps": 12 }]
+        }
+      ]
+    },
+    {
+      "id": "wk_20261221_1818",
+      "date": "2026-12-21",
+      "startedAt": "2026-12-21T18:18:00-05:00",
+      "endedAt": "2026-12-21T19:16:00-05:00",
+      "exercises": [
+        {
+          "name": "incline bench press",
+          "sets": [{ "reps": 10 }, { "reps": 8 }, { "reps": 8 }]
+        },
+        {
+          "name": "pull-ups",
+          "sets": [{ "reps": 6 }, { "reps": 6 }, { "reps": 5 }, { "reps": 5 }]
+        },
+        {
+          "name": "barbell squats",
+          "sets": [{ "reps": 5 }, { "reps": 5 }, { "reps": 5 }, { "reps": 4 }]
+        },
+        {
+          "name": "low back extensions",
+          "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }]
+        }
+      ]
+    },
+    {
+      "id": "wk_20261209_1752",
+      "date": "2026-12-09",
+      "startedAt": "2026-12-09T17:52:00-05:00",
+      "endedAt": "2026-12-09T18:47:00-05:00",
+      "exercises": [
+        {
+          "name": "pull-ups",
+          "sets": [{ "reps": 8 }, { "reps": 7 }, { "reps": 6 }, { "reps": 5 }]
+        },
+        {
+          "name": "chest-supported T-bar rows",
+          "sets": [{ "reps": 10 }, { "reps": 10 }, { "reps": 8 }]
+        },
+        {
+          "name": "RDLs",
+          "sets": [{ "reps": 8 }, { "reps": 8 }, { "reps": 8 }]
+        },
+        {
+          "name": "low back extensions",
+          "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 10 }]
+        }
+      ]
+    },
+    {
+      "id": "wk_20261218_1800",
+      "date": "2026-12-18",
+      "startedAt": "2026-12-18T18:00:00-05:00",
+      "endedAt": "2026-12-18T18:55:00-05:00",
+      "exercises": [
+        {
+          "name": "flat bench press",
+          "sets": [{ "reps": 8 }, { "reps": 8 }, { "reps": 7 }, { "reps": 6 }]
+        },
+        {
+          "name": "chest-supported T-bar rows",
+          "sets": [{ "reps": 10 }, { "reps": 10 }, { "reps": 9 }, { "reps": 8 }]
+        },
+        {
+          "name": "RDLs",
+          "sets": [{ "reps": 10 }, { "reps": 8 }, { "reps": 8 }]
+        },
+        {
+          "name": "seated calf raises",
+          "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }]
+        }
+      ]
+    },
+    {
+      "id": "wk_20261211_1738",
+      "date": "2026-12-11",
+      "startedAt": "2026-12-11T17:38:00-05:00",
+      "endedAt": "2026-12-11T18:29:00-05:00",
+      "exercises": [
+        {
+          "name": "barbell squats",
+          "sets": [{ "reps": 6 }, { "reps": 6 }, { "reps": 5 }, { "reps": 5 }]
+        },
+        {
+          "name": "seated calf raises",
+          "sets": [{ "reps": 15 }, { "reps": 12 }, { "reps": 12 }, { "reps": 10 }]
+        },
+        {
+          "name": "low back extensions",
+          "sets": [{ "reps": 15 }, { "reps": 12 }]
+        }
+      ]
+    }
+  ]
+}
