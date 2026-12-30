@@ -13,53 +13,53 @@
     {
       "type": "wokwi-ili9341",
       "id": "lcd1",
-      "top": -240,
-      "left": 220,
+      "top": -28.54,
+      "left": 210.34,
       "attrs": {}
     },
     {
       "type": "wokwi-mpu6050",
       "id": "imu1",
-      "top": -120,
-      "left": -180,
+      "top": -6.66,
+      "left": -147.28,
       "attrs": { "accelX": "0", "accelY": "0", "accelZ": "1" }
     },
     {
       "type": "wokwi-pushbutton",
       "id": "btnA",
-      "top": 200,
-      "left": -180,
-      "attrs": { "color": "green", "label": "A (confirm)" }
+      "top": 147.8,
+      "left": -134.4,
+      "attrs": { "color": "green", "label": "A (confirm)", "bounce": "0" }
     },
     {
       "type": "wokwi-pushbutton",
       "id": "btnB",
-      "top": 280,
-      "left": -180,
-      "attrs": { "color": "blue", "label": "B (cycle/end)" }
+      "top": 214.2,
+      "left": -134.4,
+      "attrs": { "color": "blue", "label": "B (cycle/end)", "bounce": "0" }
     }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
 
-    [ "imu1:VCC", "esp:3V3.1", "red", [ "v0" ] ],
-    [ "imu1:GND", "esp:GND.1", "black", [ "v0" ] ],
-    [ "imu1:SDA", "esp:8", "green", [ "v0" ] ],
-    [ "imu1:SCL", "esp:9", "blue", [ "v0" ] ],
+    [ "imu1:VCC", "esp:3V3.1", "red", [ "h19.2", "v57.6" ] ],
+    [ "imu1:GND", "esp:GND.1", "black", [ "h9.6", "v76.8" ] ],
+    [ "imu1:SDA", "esp:8", "green", [ "h38.4", "v0" ] ],
+    [ "imu1:SCL", "esp:9", "blue", [ "h48", "v0" ] ],
 
-    [ "lcd1:VCC", "esp:3V3.2", "red", [ "v0" ] ],
-    [ "lcd1:GND", "esp:GND.2", "black", [ "v0" ] ],
-    [ "lcd1:CS", "esp:10", "orange", [ "v0" ] ],
-    [ "lcd1:D/C", "esp:14", "purple", [ "v0" ] ],
-    [ "lcd1:MOSI", "esp:11", "green", [ "v0" ] ],
-    [ "lcd1:SCK", "esp:12", "blue", [ "v0" ] ],
-    [ "lcd1:LED", "esp:3V3.1", "pink", [ "v0" ] ],
+    [ "lcd1:VCC", "esp:3V3.2", "red", [ "h-19.2", "v105.6" ] ],
+    [ "lcd1:GND", "esp:GND.2", "black", [ "h-9.6", "v124.8" ] ],
+    [ "lcd1:CS", "esp:10", "orange", [ "h0" ] ],
+    [ "lcd1:D/C", "esp:14", "purple", [ "h0" ] ],
+    [ "lcd1:MOSI", "esp:11", "green", [ "h0" ] ],
+    [ "lcd1:SCK", "esp:12", "blue", [ "h0" ] ],
+    [ "lcd1:LED", "esp:3V3.1", "pink", [ "h19.2", "v0" ] ],
 
-    [ "btnA:1.l", "esp:GND.3", "black", [ "h0" ] ],
-    [ "btnA:2.l", "esp:5", "green", [ "h0" ] ],
-    [ "btnB:1.l", "esp:GND.4", "black", [ "h0" ] ],
-    [ "btnB:2.l", "esp:6", "blue", [ "h0" ] ]
+    [ "btnA:1.r", "esp:GND.3", "black", [ "h19.2", "v0" ] ],
+    [ "btnA:2.r", "esp:5", "green", [ "h38.4", "v0" ] ],
+    [ "btnB:1.r", "esp:GND.4", "black", [ "h19.2", "v0" ] ],
+    [ "btnB:2.r", "esp:6", "blue", [ "h38.4", "v0" ] ]
   ],
   "serialMonitor": { "display": "terminal", "newline": "lf" },
   "dependencies": {}

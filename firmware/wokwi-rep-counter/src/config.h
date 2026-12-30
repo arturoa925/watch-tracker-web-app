@@ -20,7 +20,7 @@ static const int PIN_I2C_SDA = 8;
 static const int PIN_I2C_SCL = 9;
 
 // SPI pins for the ILI9341 TFT (stand-in for the Stick's ST7789).
-// We pass these explicitly so wiring matches diagram.json exactly.
+// Used with hardware SPI: SPI.begin(SCK, -1, MOSI, CS).
 static const int PIN_TFT_CS   = 10;
 static const int PIN_TFT_DC   = 14;
 static const int PIN_TFT_MOSI = 11;
@@ -34,7 +34,7 @@ static const int PIN_BTN_A = 5;  // primary: confirm / end set / next set
 static const int PIN_BTN_B = 6;  // secondary: cycle exercise / end workout
 
 // ---------------------------------------------------------------------------
-// Rep-detection knobs (tune these when the algorithm feels wrong)
+// Rep-detection knobs (tuned for Wokwi MPU6050 sliders, which are in g)
 // ---------------------------------------------------------------------------
 //
 // Algorithm (see rep_detector.cpp):
@@ -44,22 +44,32 @@ static const int PIN_BTN_B = 6;  // secondary: cycle exercise / end workout
 //   4. Count a rep when that "dynamic" value crosses above PEAK while we
 //      were waiting, then wait until it falls below VALLEY before arming again
 //   5. Ignore peaks closer than MIN_REP_MS (debounce / "don't double-count")
+//
+// Wokwi slider cheat-sheet (Z axis, leave X=0 Y=0):
+//   Z = 1.0 g  -> dyn ~= 0     (at rest)
+//   Z = 1.5 g  -> dyn ~= 4.9   (above PEAK -> counts one rep)
+//   Z back to 1.0 -> dyn drops under VALLEY -> armed for the next rep
 
 static const float GRAVITY_MS2 = 9.81f;
 
 // EMA smoothing: closer to 1.0 = react faster (noisier); closer to 0 = smoother.
-static const float ACCEL_EMA_ALPHA = 0.25f;
+// A bit snappier than 0.25 so the dyn readout tracks the Z slider clearly.
+static const float ACCEL_EMA_ALPHA = 0.35f;
 
 // Hysteresis thresholds on |smoothed_magnitude - gravity|, in m/s^2.
-// Raise PEAK if you get false reps; lower it if real reps are missed.
-static const float REP_PEAK_MS2   = 3.5f;
+// PEAK ~= 0.4 g -> dragging Z from 1.0 up to ~1.5 and back = one clean rep.
+// VALLEY ~= 0.15 g -> must return near rest before the next rep can count.
+static const float REP_PEAK_MS2   = 4.0f;
 static const float REP_VALLEY_MS2 = 1.5f;
 
 // Minimum time between two counted reps (milliseconds).
-static const unsigned long MIN_REP_MS = 450;
+static const unsigned long MIN_REP_MS = 600;
 
 // How often we poll the IMU while counting (milliseconds).
-static const unsigned long IMU_SAMPLE_MS = 40;
+static const unsigned long IMU_SAMPLE_MS = 50;
+
+// How often we refresh the small "dyn" debug readout (milliseconds).
+static const unsigned long DYN_UI_MS = 250;
 
 // ---------------------------------------------------------------------------
 // Button debounce

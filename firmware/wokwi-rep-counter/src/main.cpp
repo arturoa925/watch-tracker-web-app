@@ -19,6 +19,7 @@
 // No Wi-Fi yet. No LittleFS yet (see TODO in workout_log.cpp).
 
 #include <Arduino.h>
+#include <math.h>
 
 #include "config.h"
 #include "imu_sensor.h"
@@ -43,6 +44,7 @@ static RepDetector g_reps;
 static WorkoutLog g_log;
 static unsigned long g_lastImuMs = 0;
 static unsigned long g_lastUiMs = 0;
+static float g_lastDrawnDyn = -1.0f;
 
 // ---------------------------------------------------------------------------
 // Buttons — active LOW with debounce (beginner-friendly edge detector)
@@ -83,6 +85,7 @@ static const char* currentExerciseName() {
 
 static void enterChoosing() {
   g_state = AppState::Choosing;
+  Serial.println(F("[state] CHOOSING"));
   screenShowChoosing(currentExerciseName(), g_exerciseIndex, EXERCISE_COUNT);
 }
 
@@ -90,11 +93,23 @@ static void enterCounting() {
   g_state = AppState::Counting;
   g_reps.reset();
   g_lastImuMs = 0;
+  g_lastUiMs = 0;
+  g_lastDrawnDyn = -1.0f;
+  Serial.print(F("[state] COUNTING set "));
+  Serial.print(g_setNumber);
+  Serial.print(F(" ("));
+  Serial.print(currentExerciseName());
+  Serial.println(F(")"));
   screenShowCounting(currentExerciseName(), g_setNumber, g_reps.reps());
 }
 
 static void enterSetDone() {
   g_state = AppState::SetDone;
+  Serial.print(F("[state] SET_DONE set "));
+  Serial.print(g_setNumber);
+  Serial.print(F(" = "));
+  Serial.print(g_reps.reps());
+  Serial.println(F(" reps"));
   screenShowSetDone(currentExerciseName(), g_setNumber, g_reps.reps());
 }
 
@@ -106,6 +121,7 @@ static void finishWorkout() {
   g_log.endWorkout();
   g_log.printJsonToSerial();
   g_state = AppState::Done;
+  Serial.println(F("[state] DONE"));
   screenShowWorkoutDone();
 }
 
@@ -119,9 +135,10 @@ void setup() {
   Serial.println(F("=== Wokwi rep-counter (ESP32-S3) ==="));
   Serial.println(F("A = confirm / end set / next set"));
   Serial.println(F("B = cycle exercise / end workout"));
-  Serial.println(F("Drag MPU6050 accel sliders to simulate reps."));
+  Serial.println(F("While COUNTING: drag MPU6050 Z from 1.0 -> ~1.5 -> 1.0 for one rep."));
   Serial.println();
 
+  // Buttons before the (slower) display init so pull-ups are ready early.
   g_btnA.begin(PIN_BTN_A);
   g_btnB.begin(PIN_BTN_B);
 
@@ -139,6 +156,7 @@ void setup() {
 void loop() {
   const unsigned long now = millis();
 
+  // Always poll buttons first — never starve input behind a redraw.
   g_btnA.update(now);
   g_btnB.update(now);
 
@@ -146,11 +164,14 @@ void loop() {
     case AppState::Choosing: {
       if (g_btnB.pressedEdge) {
         g_exerciseIndex = (g_exerciseIndex + 1) % EXERCISE_COUNT;
-        screenShowChoosing(currentExerciseName(), g_exerciseIndex, EXERCISE_COUNT);
+        Serial.print(F("[btn] B -> next exercise: "));
+        Serial.println(currentExerciseName());
+        // Partial update only — full clear would feel laggy when cycling.
+        screenUpdateChoosingExercise(currentExerciseName(), g_exerciseIndex, EXERCISE_COUNT);
       }
       if (g_btnA.pressedEdge) {
-        // Starting the first set of this exercise (or returning from SET_DONE
-        // via B already reset set numbering when appropriate).
+        Serial.print(F("[btn] A -> start set "));
+        Serial.println(g_setNumber);
         if (!g_log.isActive()) {
           g_log.beginNewWorkout();
         }
@@ -161,11 +182,14 @@ void loop() {
 
     case AppState::Counting: {
       if (g_btnB.pressedEdge) {
+        Serial.println(F("[btn] B -> end workout"));
         finishWorkout();
         break;
       }
       if (g_btnA.pressedEdge) {
-        // End set — even 0-rep sets are allowed (user might abort); still save.
+        Serial.print(F("[btn] A -> end set ("));
+        Serial.print(g_reps.reps());
+        Serial.println(F(" reps)"));
         g_log.addSet(currentExerciseName(), g_reps.reps());
         enterSetDone();
         break;
@@ -178,14 +202,19 @@ void loop() {
         if (imuReadAccel(sample)) {
           const bool counted = g_reps.update(sample, now);
           if (counted) {
-            screenShowCounting(currentExerciseName(), g_setNumber, g_reps.reps());
+            // Partial: only the big number, not a full-screen wipe.
+            screenUpdateRepCount(g_reps.reps());
             Serial.print(F("[rep] #"));
             Serial.println(g_reps.reps());
           }
-          // Refresh the debug magnitude a few times per second.
-          if (now - g_lastUiMs >= 200) {
+          if (now - g_lastUiMs >= DYN_UI_MS) {
             g_lastUiMs = now;
-            screenShowDebugMag(g_reps.lastDynamic());
+            const float dyn = g_reps.lastDynamic();
+            // Skip redraw if the value barely moved (cuts SPI traffic further).
+            if (fabsf(dyn - g_lastDrawnDyn) >= 0.15f) {
+              g_lastDrawnDyn = dyn;
+              screenShowDebugMag(dyn);
+            }
           }
         }
       }
@@ -195,10 +224,12 @@ void loop() {
     case AppState::SetDone: {
       if (g_btnA.pressedEdge) {
         g_setNumber++;
+        Serial.print(F("[btn] A -> next set "));
+        Serial.println(g_setNumber);
         enterCounting();
       }
       if (g_btnB.pressedEdge) {
-        // Change exercise: next set for a *new* exercise starts at set 1.
+        Serial.println(F("[btn] B -> change exercise"));
         g_setNumber = 1;
         enterChoosing();
       }

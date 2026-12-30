@@ -135,6 +135,22 @@ The diagram (ESP32-S3 + ILI9341 + MPU6050 + two buttons) appears. Open the
 After code changes: `pio run` again — Wokwi reloads the new firmware
 automatically when the `.bin` updates.
 
+### Making the simulator bigger
+
+The Wokwi diagram opens as a normal Cursor/VS Code **editor tab**, so you can
+give it more room with the usual editor layout tricks:
+
+1. **Maximize the editor group** — double-click the diagram tab, or
+   `Cmd+Shift+P` → **View: Toggle Maximize Editor Group**
+   (default chord: `Cmd+K` then `Cmd+M`).
+2. **Hide the sidebar** — `Cmd+B`, so the diagram can use the full width.
+3. **Zoom the diagram** — click inside the diagram, then press **`+`** / **`-`**
+   to zoom, or **`F`** to fit the circuit to the window
+   ([Wokwi diagram shortcuts](https://docs.wokwi.com/guides/diagram-editor)).
+
+You can also drag the diagram tab out into its own Cursor window if you want it
+on a second monitor.
+
 ---
 
 ## How to simulate a workout
@@ -153,20 +169,47 @@ Flow:
 3. **Set saved** — `A` next set (same exercise); `B` pick a different exercise
 4. **Workout done** — JSON is printed to Serial; reset the sim to start over
 
+Every button press and state change is logged to Serial, for example:
+
+```text
+[btn] B -> next exercise: flat bench press
+[btn] A -> start set 1
+[state] COUNTING set 1 (flat bench press)
+[rep] #1
+[btn] A -> end set (8 reps)
+```
+
+If clicks feel ignored, watch Serial first — if you see `[btn]` lines, input is
+working and the screen was just lagging (older builds had that bug; this branch
+uses hardware SPI + partial redraws).
+
 ### Simulate reps with the MPU6050
 
-Wokwi has no BMI270. The **MPU6050** is the stand-in. In the simulator UI,
-select the MPU6050 and drag its **acceleration** sliders (X / Y / Z).
+Wokwi has no BMI270. The **MPU6050** is the stand-in. Its acceleration
+sliders are in **g** (1.0 = gravity), while the firmware works in m/s²
+(`1 g ≈ 9.81 m/s²`). The orange **`dyn`** line is
+`|accel_magnitude − 9.81|` after light smoothing.
 
-Tips:
+**Recommended one-rep gesture (leave X=0, Y=0):**
 
-- At rest, Z ≈ 1g. A quiet stick should show a small **dyn** value on screen.
-- To fake a rep, push one axis up/down so motion is clearly above the peak
-  threshold, then let it settle back — that is one rep.
-- Watch the orange **`dyn … m/s2`** debug line while counting. Cross above
-  ~3.5, then back under ~1.5, with ≥450 ms between peaks → a rep counts.
-- Tunables live in [`src/config.h`](src/config.h): `REP_PEAK_MS2`,
-  `REP_VALLEY_MS2`, `MIN_REP_MS`, `ACCEL_EMA_ALPHA`.
+1. Press **A** so you are on the **COUNTING** screen (reps only count there).
+2. Click the MPU6050.
+3. Drag **Z** from **1.0 → about 1.5** (dyn climbs past ~4.0 and a rep counts).
+4. Drag **Z** back to **1.0** (dyn falls under ~1.5 — armed again).
+5. Repeat for the next rep. Wait ~0.6 s between peaks.
+
+| Z slider (g) | Approx `dyn` (m/s²) | What happens |
+| --- | --- | --- |
+| 1.0 (rest) | ~0 | Armed, waiting |
+| ~1.5 | ~4.9 | Crosses peak → **+1 rep** |
+| back to 1.0 | ~0 | Crosses valley → ready for next |
+
+Do **not** leave Z parked above ~1.2 after a rep — hysteresis will wait until
+motion settles near rest before counting again. Small X/Y wiggles also add to
+magnitude; for predictable practice, keep X and Y at 0.
+
+Tunables live in [`src/config.h`](src/config.h): `REP_PEAK_MS2` (4.0),
+`REP_VALLEY_MS2` (1.5), `MIN_REP_MS` (600), `ACCEL_EMA_ALPHA` (0.35).
 
 ### End of workout → JSON
 
