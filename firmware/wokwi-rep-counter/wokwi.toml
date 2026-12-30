@@ -1,0 +1,14 @@
+# Wokwi VS Code / Cursor extension config.
+#
+# Paths are relative to THIS file and must match PlatformIO's local build
+# output after `pio run` (macOS, Linux, or Windows — same layout).
+#
+# Workflow on Arturo's Mac:
+#   1. Open this folder in Cursor
+#   2. pio run
+#   3. Cmd+Shift+P → "Wokwi: Start Simulator"
+
+[wokwi]
+version = 1
+firmware = '.pio/build/esp32-s3-devkitc-1/firmware.bin'
+elf = '.pio/build/esp32-s3-devkitc-1/firmware.elf'
