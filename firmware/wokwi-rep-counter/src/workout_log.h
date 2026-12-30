@@ -1,16 +1,21 @@
 #pragma once
 //
-// workout_log — in-memory workout that serializes to the viewer's JSON schema.
+// workout_log — in-memory workouts that serialize to the viewer's JSON schema.
 //
 // Schema (must match ../../README.md and workouts.json exactly):
 // {
 //   "schemaVersion": 1,
 //   "workouts": [ { id, date, startedAt, endedAt, exercises: [ { name, sets: [ { reps, at? } ] } ] } ]
 // }
+//
+// We keep a small history of finished workouts so "Done -> A: new workout"
+// can start another session without resetting the sim, and Serial can print
+// the full workouts.json document for everything so far.
 
 #include <Arduino.h>
 
 // Limits keep the beginner code simple (fixed arrays, no heap fragmentation).
+static const int MAX_WORKOUTS = 8;
 static const int MAX_EXERCISES = 12;
 static const int MAX_SETS_PER_EXERCISE = 10;
 
@@ -25,6 +30,15 @@ struct ExerciseRecord {
   int setCount = 0;
 };
 
+struct WorkoutRecord {
+  String id;
+  String date;
+  String startedAt;
+  String endedAt;
+  ExerciseRecord exercises[MAX_EXERCISES];
+  int exerciseCount = 0;
+};
+
 class WorkoutLog {
  public:
   void beginNewWorkout();
@@ -34,23 +48,25 @@ class WorkoutLog {
   // Returns false if we ran out of slots.
   bool addSet(const char* exerciseName, int reps);
 
+  // Finalize the active workout and archive it into history (if there is room).
   void endWorkout();
 
-  // Print one workout object, then the full {"schemaVersion":1,"workouts":[...]}
-  // document that the static viewer expects.
+  // Print the latest finished workout object, then the full workouts.json
+  // document for every archived workout in this sim session.
   void printJsonToSerial() const;
 
   bool isActive() const { return active_; }
-  int exerciseCount() const { return exerciseCount_; }
+  int exerciseCount() const { return current_.exerciseCount; }
+  int finishedWorkoutCount() const { return historyCount_; }
+  // Safe to call after endWorkout(); empty string if history is empty.
+  const char* lastWorkoutId() const;
+  int lastWorkoutExerciseCount() const;
 
  private:
   bool active_ = false;
-  String id_;
-  String date_;
-  String startedAt_;
-  String endedAt_;
-  ExerciseRecord exercises_[MAX_EXERCISES];
-  int exerciseCount_ = 0;
+  WorkoutRecord current_;
+  WorkoutRecord history_[MAX_WORKOUTS];
+  int historyCount_ = 0;
 
   // Wall-clock helpers. Wokwi has no RTC/NTP, so we synthesize timestamps
   // from a fixed base date + millis(). Real Stick: replace with NTP time.
@@ -58,5 +74,6 @@ class WorkoutLog {
   static String makeId(const String& iso);
   static String dateFromIso(const String& iso);
 
-  void printWorkoutObject(Stream& out) const;
+  static void clearWorkout(WorkoutRecord& w);
+  static void printWorkoutObject(Stream& out, const WorkoutRecord& w);
 };

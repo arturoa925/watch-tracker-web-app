@@ -30,8 +30,9 @@ static const int PIN_TFT_RST  = -1;
 
 // Two push buttons standing in for the Stick's Button A / Button B.
 // Wired active-LOW with the ESP32's internal pull-up (pressed = LOW).
-static const int PIN_BTN_A = 5;  // primary: confirm / end set / next set
-static const int PIN_BTN_B = 6;  // secondary: cycle exercise / end workout
+static const int PIN_BTN_A = 5;  // primary: short = confirm / end set / next set
+static const int PIN_BTN_B = 6;  // secondary: short = cycle / change exercise;
+                                 //             long (~1s) = end workout
 
 // ---------------------------------------------------------------------------
 // Rep-detection knobs (tuned for Wokwi MPU6050 sliders, which are in g)
@@ -53,12 +54,9 @@ static const int PIN_BTN_B = 6;  // secondary: cycle exercise / end workout
 static const float GRAVITY_MS2 = 9.81f;
 
 // EMA smoothing: closer to 1.0 = react faster (noisier); closer to 0 = smoother.
-// A bit snappier than 0.25 so the dyn readout tracks the Z slider clearly.
 static const float ACCEL_EMA_ALPHA = 0.35f;
 
 // Hysteresis thresholds on |smoothed_magnitude - gravity|, in m/s^2.
-// PEAK ~= 0.4 g -> dragging Z from 1.0 up to ~1.5 and back = one clean rep.
-// VALLEY ~= 0.15 g -> must return near rest before the next rep can count.
 static const float REP_PEAK_MS2   = 4.0f;
 static const float REP_VALLEY_MS2 = 1.5f;
 
@@ -72,9 +70,11 @@ static const unsigned long IMU_SAMPLE_MS = 50;
 static const unsigned long DYN_UI_MS = 250;
 
 // ---------------------------------------------------------------------------
-// Button debounce
+// Button timing
 // ---------------------------------------------------------------------------
 static const unsigned long BTN_DEBOUNCE_MS = 40;
+// Hold B this long to end the workout (must not also fire B short).
+static const unsigned long BTN_LONG_PRESS_MS = 1000;
 
 // ---------------------------------------------------------------------------
 // Arturo's starter exercise list (names match workouts.json / README schema)

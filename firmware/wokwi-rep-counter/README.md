@@ -157,31 +157,45 @@ on a second monitor.
 
 ### Buttons
 
-| Button | Color in diagram | Role |
+| Input | When | What it does |
 | --- | --- | --- |
-| **A** | green | Confirm / end set / start next set |
-| **B** | blue | Cycle exercise / end workout / change exercise after a set |
+| **A** short | Choosing | Start the current set |
+| **A** short | Counting | End the set (save reps) |
+| **A** short | Set saved | Start the next set (same exercise) |
+| **A** short | Done | Start a **new workout** (no sim reset) |
+| **B** short | Choosing | Cycle to the next exercise |
+| **B** short | Counting | Save set if reps > 0, then go to Choosing |
+| **B** short | Set saved | Go to Choosing (pick another exercise) |
+| **B** hold ~1 s | Choosing / Counting / Set saved | **End workout** (save in-progress set if reps > 0, print JSON) |
+
+On-screen hints match this table. Long-press on B does **not** also fire the
+short-press action.
 
 Flow:
 
-1. **Choose exercise** — `B` cycles Arturo's list, `A` starts set 1
-2. **Counting** — move the IMU (below); `A` ends the set; `B` ends the whole workout
-3. **Set saved** — `A` next set (same exercise); `B` pick a different exercise
-4. **Workout done** — JSON is printed to Serial; reset the sim to start over
+1. **Choose exercise** — `B` short cycles the list; `A` starts a set
+2. **Counting** — move the IMU (below); `A` ends the set; `B` short switches
+   exercises; `B` hold ends the whole workout
+3. **Set saved** — `A` next set (same exercise); `B` short changes exercise
+4. **Workout done** — summary on screen + JSON on Serial; `A` starts another
+   workout without resetting the simulator
 
-Every button press and state change is logged to Serial, for example:
+Every short/long press and state change is logged to Serial, for example:
 
 ```text
-[btn] B -> next exercise: flat bench press
-[btn] A -> start set 1
+[btn] B short -> next exercise: flat bench press
+[btn] A short -> start set 1
 [state] COUNTING set 1 (flat bench press)
 [rep] #1
-[btn] A -> end set (8 reps)
+[btn] A short -> end set (8 reps)
+[btn] B long -> end workout
+[state] DONE
+[btn] A short -> new workout
 ```
 
 If clicks feel ignored, watch Serial first — if you see `[btn]` lines, input is
-working and the screen was just lagging (older builds had that bug; this branch
-uses hardware SPI + partial redraws).
+working. This sketch uses hardware SPI + partial redraws so the loop stays
+responsive.
 
 ### Simulate reps with the MPU6050
 
