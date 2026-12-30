@@ -17,8 +17,8 @@ static const long SIM_BASE_EPOCH_OFFSET_SEC = 17 * 3600 + 0 * 60;  // 17:00:00Z
 
 String WorkoutLog::isoNow() {
   // Build YYYY-MM-DDTHH:MM:SSZ from base + uptime.
-  // Not real wall clock — good enough for schema practice in Wokwi.
-  const unsigned long totalSec = (unsigned long)SIM_BASE_EPOCH_OFFSET_SEC + (millis() / 1000UL);
+  const unsigned long totalSec =
+      (unsigned long)SIM_BASE_EPOCH_OFFSET_SEC + (millis() / 1000UL);
   const unsigned long secOfDay = totalSec % 86400UL;
   const int hh = (int)(secOfDay / 3600UL);
   const int mm = (int)((secOfDay % 3600UL) / 60UL);
@@ -30,7 +30,6 @@ String WorkoutLog::isoNow() {
 }
 
 String WorkoutLog::dateFromIso(const String& iso) {
-  // "2026-12-30T17:45:00Z" -> "2026-12-30"
   if (iso.length() >= 10) {
     return iso.substring(0, 10);
   }
@@ -39,7 +38,6 @@ String WorkoutLog::dateFromIso(const String& iso) {
 
 String WorkoutLog::makeId(const String& iso) {
   // Match the sample style: wk_YYYYMMDD_HHMM
-  // iso = 2026-12-30T17:45:00Z
   char buf[24];
   if (iso.length() >= 16) {
     snprintf(buf, sizeof(buf), "wk_%c%c%c%c%c%c%c%c_%c%c%c%c",
@@ -52,20 +50,27 @@ String WorkoutLog::makeId(const String& iso) {
   return String(buf);
 }
 
-void WorkoutLog::beginNewWorkout() {
+void WorkoutLog::clearWorkout(WorkoutRecord& w) {
+  w.id = "";
+  w.date = "";
+  w.startedAt = "";
+  w.endedAt = "";
+  w.exerciseCount = 0;
   for (int i = 0; i < MAX_EXERCISES; i++) {
-    exercises_[i].name = "";
-    exercises_[i].setCount = 0;
+    w.exercises[i].name = "";
+    w.exercises[i].setCount = 0;
   }
-  exerciseCount_ = 0;
-  startedAt_ = isoNow();
-  date_ = dateFromIso(startedAt_);
-  id_ = makeId(startedAt_);
-  endedAt_ = "";
+}
+
+void WorkoutLog::beginNewWorkout() {
+  clearWorkout(current_);
+  current_.startedAt = isoNow();
+  current_.date = dateFromIso(current_.startedAt);
+  current_.id = makeId(current_.startedAt);
   active_ = true;
 
   Serial.print(F("[workout] started "));
-  Serial.println(id_);
+  Serial.println(current_.id);
 }
 
 bool WorkoutLog::addSet(const char* exerciseName, int reps) {
@@ -73,20 +78,19 @@ bool WorkoutLog::addSet(const char* exerciseName, int reps) {
     return false;
   }
 
-  // If the last exercise is the same name, append another set to it.
-  // Otherwise start a new exercise entry (viewer shows exercises in order).
   ExerciseRecord* dest = nullptr;
-  if (exerciseCount_ > 0 && exercises_[exerciseCount_ - 1].name == exerciseName) {
-    dest = &exercises_[exerciseCount_ - 1];
+  if (current_.exerciseCount > 0 &&
+      current_.exercises[current_.exerciseCount - 1].name == exerciseName) {
+    dest = &current_.exercises[current_.exerciseCount - 1];
   } else {
-    if (exerciseCount_ >= MAX_EXERCISES) {
+    if (current_.exerciseCount >= MAX_EXERCISES) {
       Serial.println(F("[workout] too many exercises"));
       return false;
     }
-    dest = &exercises_[exerciseCount_];
+    dest = &current_.exercises[current_.exerciseCount];
     dest->name = exerciseName;
     dest->setCount = 0;
-    exerciseCount_++;
+    current_.exerciseCount++;
   }
 
   if (dest->setCount >= MAX_SETS_PER_EXERCISE) {
@@ -96,7 +100,7 @@ bool WorkoutLog::addSet(const char* exerciseName, int reps) {
 
   SetRecord& s = dest->sets[dest->setCount];
   s.reps = reps;
-  s.at = isoNow();  // optional field — included so the log is useful later
+  s.at = isoNow();
   dest->setCount++;
 
   Serial.print(F("[workout] set saved: "));
@@ -111,32 +115,54 @@ void WorkoutLog::endWorkout() {
   if (!active_) {
     return;
   }
-  endedAt_ = isoNow();
+  current_.endedAt = isoNow();
   active_ = false;
+
+  if (historyCount_ < MAX_WORKOUTS) {
+    history_[historyCount_] = current_;
+    historyCount_++;
+  } else {
+    Serial.println(F("[workout] history full — latest still printed below"));
+  }
+
   Serial.println(F("[workout] ended"));
 }
 
-void WorkoutLog::printWorkoutObject(Stream& out) const {
+const char* WorkoutLog::lastWorkoutId() const {
+  if (historyCount_ <= 0) {
+    return "";
+  }
+  return history_[historyCount_ - 1].id.c_str();
+}
+
+int WorkoutLog::lastWorkoutExerciseCount() const {
+  if (historyCount_ <= 0) {
+    return 0;
+  }
+  return history_[historyCount_ - 1].exerciseCount;
+}
+
+void WorkoutLog::printWorkoutObject(Stream& out, const WorkoutRecord& w) {
   out.print(F("{"));
   out.print(F("\"id\":\""));
-  out.print(id_);
+  out.print(w.id);
   out.print(F("\","));
   out.print(F("\"date\":\""));
-  out.print(date_);
+  out.print(w.date);
   out.print(F("\","));
   out.print(F("\"startedAt\":\""));
-  out.print(startedAt_);
+  out.print(w.startedAt);
   out.print(F("\","));
   out.print(F("\"endedAt\":\""));
-  out.print(endedAt_);
+  out.print(w.endedAt);
   out.print(F("\","));
   out.print(F("\"exercises\":["));
 
-  for (int e = 0; e < exerciseCount_; e++) {
+  for (int e = 0; e < w.exerciseCount; e++) {
     if (e > 0) {
       out.print(',');
     }
-    const ExerciseRecord& ex = exercises_[e];
+    const ExerciseRecord& ex = w.exercises[e];
     out.print(F("{\"name\":\""));
     out.print(ex.name);
     out.print(F("\",\"sets\":["));
@@ -161,17 +187,39 @@ void WorkoutLog::printWorkoutObject(Stream& out) const {
 
 void WorkoutLog::printJsonToSerial() const {
   Serial.println();
-  Serial.println(F("========== WORKOUT OBJECT =========="));
-  printWorkoutObject(Serial);
-  Serial.println();
+  if (historyCount_ > 0) {
+    Serial.println(F("========== LATEST WORKOUT OBJECT =========="));
+    printWorkoutObject(Serial, history_[historyCount_ - 1]);
+    Serial.println();
+  }
+
   Serial.println(F("========== FULL workouts.json =========="));
-  // Viewer expects a top-level document with schemaVersion + workouts array.
-  // For now we emit a document containing only this session. Later, merge
-  // with workouts already stored on flash.
   Serial.print(F("{\"schemaVersion\":"));
   Serial.print(SCHEMA_VERSION);
   Serial.print(F(",\"workouts\":["));
-  printWorkoutObject(Serial);
+  for (int i = 0; i < historyCount_; i++) {
+    if (i > 0) {
+      Serial.print(',');
+    }
+    printWorkoutObject(Serial, history_[i]);
+  }
+  // If history was full we still want the just-ended workout visible: it lives
+  // in current_ but was not archived. Include it when not already in history.
+  if (!active_ && historyCount_ >= MAX_WORKOUTS && current_.id.length() > 0) {
+    bool already = false;
+    for (int i = 0; i < historyCount_; i++) {
+      if (history_[i].id == current_.id) {
+        already = true;
+        break;
+      }
+    }
+    if (!already) {
+      if (historyCount_ > 0) {
+        Serial.print(',');
+      }
+      printWorkoutObject(Serial, current_);
+    }
+  }
   Serial.println(F("]}"));
   Serial.println(F("========================================"));
   Serial.println();

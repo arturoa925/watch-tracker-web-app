@@ -21,7 +21,7 @@ void screenBegin();
 void screenShowChoosing(const char* exerciseName, int exerciseIndex, int exerciseCount);
 void screenShowCounting(const char* exerciseName, int setNumber, int reps);
 void screenShowSetDone(const char* exerciseName, int setNumber, int reps);
-void screenShowWorkoutDone();
+void screenShowWorkoutDone(const char* workoutId, int exerciseCount, int finishedWorkouts);
 
 // Fast partial updates used while a state is active.
 void screenUpdateChoosingExercise(const char* exerciseName, int exerciseIndex, int exerciseCount);
