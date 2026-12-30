@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "author": "Arturo DIY wrist rep tracker",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd1",
+      "top": -240,
+      "left": 220,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu1",
+      "top": -120,
+      "left": -180,
+      "attrs": { "accelX": "0", "accelY": "0", "accelZ": "1" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnA",
+      "top": 200,
+      "left": -180,
+      "attrs": { "color": "green", "label": "A (confirm)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnB",
+      "top": 280,
+      "left": -180,
+      "attrs": { "color": "blue", "label": "B (cycle/end)" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "imu1:VCC", "esp:3V3.1", "red", [ "v0" ] ],
+    [ "imu1:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "imu1:SDA", "esp:8", "green", [ "v0" ] ],
+    [ "imu1:SCL", "esp:9", "blue", [ "v0" ] ],
+
+    [ "lcd1:VCC", "esp:3V3.2", "red", [ "v0" ] ],
+    [ "lcd1:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "lcd1:CS", "esp:10", "orange", [ "v0" ] ],
+    [ "lcd1:D/C", "esp:14", "purple", [ "v0" ] ],
+    [ "lcd1:MOSI", "esp:11", "green", [ "v0" ] ],
+    [ "lcd1:SCK", "esp:12", "blue", [ "v0" ] ],
+    [ "lcd1:LED", "esp:3V3.1", "pink", [ "v0" ] ],
+
+    [ "btnA:1.l", "esp:GND.3", "black", [ "h0" ] ],
+    [ "btnA:2.l", "esp:5", "green", [ "h0" ] ],
+    [ "btnB:1.l", "esp:GND.4", "black", [ "h0" ] ],
+    [ "btnB:2.l", "esp:6", "blue", [ "h0" ] ]
+  ],
+  "serialMonitor": { "display": "terminal", "newline": "lf" },
+  "dependencies": {}
+}
